@@ -1,0 +1,105 @@
+<!-- =====================================================
+     トップページ (ID: 14) Gutenberg ブロック内容
+     復元方法: WordPress管理 > 固定ページ > トップページ
+               > コードエディター に貼り付け
+     ===================================================== -->
+
+<!-- wp:group {"tagName":"div","align":"full","style":{"spacing":{"padding":{"top":"0","bottom":"0","left":"0","right":"0"}}}} -->
+<div class="wp-block-group alignfull">
+
+  <!-- wp:shortcode -->
+  [metaslider id="69"]
+  <!-- /wp:shortcode -->
+
+  <!-- wp:html -->
+  <script>
+  (function(){
+    function tryResize(){
+      var $fs = jQuery('#metaslider-id-69 .flexslider');
+      if($fs.length && $fs.data('flexslider')){
+        try { $fs.data('flexslider').resize(); } catch(e) {}
+      }
+    }
+    setTimeout(tryResize, 300);
+    setTimeout(tryResize, 800);
+    setTimeout(tryResize, 1500);
+
+    function addNav(){
+      var $wrap = jQuery('#metaslider-id-69');
+      if(!$wrap.length || $wrap.find('.ms-custom-nav').length) return;
+      var $nav = jQuery('<div class="ms-custom-nav"><button class="ms-nav-btn ms-nav-prev" type="button" aria-label="前へ">&#10094;</button><button class="ms-nav-btn ms-nav-next" type="button" aria-label="次へ">&#10095;</button></div>');
+      $wrap.prepend($nav);
+
+      $nav.find('.ms-nav-prev').on('click', function(){
+        var ev = jQuery.Event('keyup'); ev.keyCode = 37;
+        jQuery(document).trigger(ev);
+      });
+      $nav.find('.ms-nav-next').on('click', function(){
+        var ev = jQuery.Event('keyup'); ev.keyCode = 39;
+        jQuery(document).trigger(ev);
+      });
+    }
+    setTimeout(addNav, 800);
+    setTimeout(addNav, 2000);
+  })();
+  </script>
+  <!-- /wp:html -->
+
+</div>
+<!-- /wp:group -->
+
+
+<!-- wp:group {"tagName":"div","align":"full","style":{"spacing":{"padding":{"top":"0","right":"0","bottom":"0","left":"0"}}}} -->
+<div class="wp-block-group alignfull">
+
+  <!-- wp:html -->
+  <div id="ms-news-section" class="ms-news-section">
+    <div class="ms-cat-tabs" role="tablist">
+      <button class="ms-tab active" data-cat-id="4" role="tab">さみしい夜の句会報</button>
+      <button class="ms-tab" data-cat-id="5" role="tab">イベント</button>
+      <button class="ms-tab" data-cat-id="6" role="tab">そのほか</button>
+    </div>
+    <div class="ms-posts-grid" id="ms-posts-grid"></div>
+    <div class="ms-more-wrap">
+      <a id="ms-more-link" href="/category/haiku-report/" class="ms-more-btn">もっと見る</a>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var DUMMY='<div class="ms-post-card ms-post-card--dummy" aria-hidden="true"><div class="ms-post-thumb"></div><h3 class="ms-post-title">dummy</h3></div>';
+    var cats=[{id:4,slug:'haiku-report'},{id:5,slug:'event'},{id:6,slug:'other'}];
+    var grid=document.getElementById('ms-posts-grid');
+    var moreLink=document.getElementById('ms-more-link');
+    function thumb(p){var m=p._embedded&&p._embedded['wp:featuredmedia'];return(m&&m[0]&&m[0].source_url)?m[0].source_url:'';}
+    function showDummy(){grid.innerHTML=Array(6).fill(DUMMY).join('');}
+    function loadPosts(catId,slug){
+      grid.innerHTML='<div class="ms-loading">読み込み中…</div>';
+      if(moreLink)moreLink.href='/category/'+slug+'/';
+      fetch('/wp-json/wp/v2/posts?categories='+catId+'&per_page=6&_embed=1')
+        .then(function(r){return r.json();})
+        .then(function(posts){
+          if(!posts||!posts.length){showDummy();return;}
+          grid.innerHTML=posts.map(function(p){
+            var t=thumb(p);
+            var img=t?'<img src="'+t+'" alt="'+p.title.rendered+'" loading="lazy">':'<div class="ms-no-thumb"></div>';
+            return '<a href="'+p.link+'" class="ms-post-card"><div class="ms-post-thumb">'+img+'</div><h3 class="ms-post-title">'+p.title.rendered+'</h3></a>';
+          }).join('');
+        })
+        .catch(function(){showDummy();});
+    }
+    document.querySelectorAll('.ms-tab').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        document.querySelectorAll('.ms-tab').forEach(function(b){b.classList.remove('active');});
+        this.classList.add('active');
+        var catId=parseInt(this.dataset.catId);
+        var c=cats.find(function(c){return c.id===catId;});
+        if(c)loadPosts(c.id,c.slug);
+      });
+    });
+    loadPosts(cats[0].id,cats[0].slug);
+  })();
+  </script>
+  <!-- /wp:html -->
+
+</div>
+<!-- /wp:group -->
